@@ -1,0 +1,459 @@
+--[[
+    HUNGDEV BLOX FRUITS HUB
+    SHARK EDITION
+    Version: 1.0
+    Platform: PC + Mobile
+    Type: Standalone companion GUI
+]]
+
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+-- Remove previous GUI
+local old = playerGui:FindFirstChild("HUNGDEV_HUB")
+if old then old:Destroy() end
+
+-- Theme
+local C = {
+    Background = Color3.fromRGB(7, 15, 25),
+    Panel = Color3.fromRGB(13, 28, 43),
+    Card = Color3.fromRGB(19, 42, 61),
+    Blue = Color3.fromRGB(0, 190, 255),
+    Light = Color3.fromRGB(110, 220, 255),
+    White = Color3.fromRGB(240, 248, 255),
+    Muted = Color3.fromRGB(140, 170, 190),
+    Green = Color3.fromRGB(65, 220, 150),
+}
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "HUNGDEV_HUB"
+gui.ResetOnSpawn = false
+gui.IgnoreGuiInset = false
+gui.DisplayOrder = 20
+gui.Parent = playerGui
+
+local function create(class, props, parent)
+    local obj = Instance.new(class)
+    for k, v in pairs(props) do
+        obj[k] = v
+    end
+    obj.Parent = parent
+    return obj
+end
+
+local function corner(parent, radius)
+    create("UICorner", {
+        CornerRadius = UDim.new(0, radius or 10)
+    }, parent)
+end
+
+local function stroke(parent, color)
+    create("UIStroke", {
+        Color = color or C.Blue,
+        Thickness = 1,
+        Transparency = 0.55
+    }, parent)
+end
+
+local function tween(obj, duration, props)
+    TweenService:Create(
+        obj,
+        TweenInfo.new(duration, Enum.EasingStyle.Quart),
+        props
+    ):Play()
+end
+
+-- Main window
+local main = create("Frame", {
+    Name = "Main",
+    Size = UDim2.new(0.78, 0, 0.70, 0),
+    Position = UDim2.new(0.5, 0, 0.5, 0),
+    AnchorPoint = Vector2.new(0.5, 0.5),
+    BackgroundColor3 = C.Background,
+    BorderSizePixel = 0
+}, gui)
+
+main.SizeConstraint = Enum.SizeConstraint.RelativeYY
+main.Size = UDim2.new(0, 520, 0, 370)
+main.ClipsDescendants = true
+corner(main, 15)
+stroke(main, C.Blue)
+
+local sizeLimit = create("UISizeConstraint", {
+    MinSize = Vector2.new(300, 290),
+    MaxSize = Vector2.new(650, 470)
+}, main)
+
+-- Header
+local header = create("Frame", {
+    Size = UDim2.new(1, 0, 0, 62),
+    BackgroundColor3 = C.Panel,
+    BorderSizePixel = 0
+}, main)
+
+local logo = create("TextLabel", {
+    Position = UDim2.new(0, 16, 0, 5),
+    Size = UDim2.new(0, 45, 0, 48),
+    BackgroundTransparency = 1,
+    Text = "🦈",
+    TextSize = 31
+}, header)
+
+local title = create("TextLabel", {
+    Position = UDim2.new(0, 65, 0, 8),
+    Size = UDim2.new(0, 210, 0, 25),
+    BackgroundTransparency = 1,
+    Text = "HUNGDEV",
+    TextColor3 = C.Light,
+    TextSize = 22,
+    Font = Enum.Font.GothamBold,
+    TextXAlignment = Enum.TextXAlignment.Left
+}, header)
+
+local subtitle = create("TextLabel", {
+    Position = UDim2.new(0, 66, 0, 33),
+    Size = UDim2.new(0, 210, 0, 17),
+    BackgroundTransparency = 1,
+    Text = "BLOX FRUITS • SHARK EDITION",
+    TextColor3 = C.Muted,
+    TextSize = 9,
+    Font = Enum.Font.GothamMedium,
+    TextXAlignment = Enum.TextXAlignment.Left
+}, header)
+
+local close = create("TextButton", {
+    Size = UDim2.fromOffset(32, 32),
+    Position = UDim2.new(1, -42, 0, 14),
+    BackgroundColor3 = Color3.fromRGB(150, 45, 60),
+    Text = "×",
+    TextColor3 = C.White,
+    TextSize = 23,
+    Font = Enum.Font.GothamBold,
+    AutoButtonColor = true
+}, header)
+corner(close, 8)
+
+local minimize = create("TextButton", {
+    Size = UDim2.fromOffset(32, 32),
+    Position = UDim2.new(1, -82, 0, 14),
+    BackgroundColor3 = C.Card,
+    Text = "−",
+    TextColor3 = C.White,
+    TextSize = 22,
+    Font = Enum.Font.GothamBold
+}, header)
+corner(minimize, 8)
+
+-- Navigation
+local nav = create("Frame", {
+    Position = UDim2.new(0, 10, 0, 72),
+    Size = UDim2.new(0, 125, 1, -84),
+    BackgroundColor3 = C.Panel,
+    BorderSizePixel = 0
+}, main)
+corner(nav, 10)
+
+local navList = create("UIListLayout", {
+    Padding = UDim.new(0, 7),
+    HorizontalAlignment = Enum.HorizontalAlignment.Center,
+    SortOrder = Enum.SortOrder.LayoutOrder
+}, nav)
+
+create("UIPadding", {
+    PaddingTop = UDim.new(0, 10)
+}, nav)
+
+-- Content
+local content = create("ScrollingFrame", {
+    Position = UDim2.new(0, 145, 0, 72),
+    Size = UDim2.new(1, -155, 1, -84),
+    BackgroundColor3 = C.Panel,
+    BorderSizePixel = 0,
+    ScrollBarThickness = 3,
+    ScrollBarImageColor3 = C.Blue,
+    CanvasSize = UDim2.new(0, 0, 0, 0),
+    AutomaticCanvasSize = Enum.AutomaticSize.Y
+}, main)
+corner(content, 10)
+
+local pagePadding = create("UIPadding", {
+    PaddingTop = UDim.new(0, 12),
+    PaddingLeft = UDim.new(0, 12),
+    PaddingRight = UDim.new(0, 12),
+    PaddingBottom = UDim.new(0, 12)
+}, content)
+
+local pageLayout = create("UIListLayout", {
+    Padding = UDim.new(0, 9),
+    SortOrder = Enum.SortOrder.LayoutOrder
+}, content)
+
+local function clearPage()
+    for _, child in ipairs(content:GetChildren()) do
+        if child:IsA("GuiObject")
+            and child ~= pagePadding
+            and child ~= pageLayout then
+            child:Destroy()
+        end
+    end
+end
+
+local function heading(text)
+    return create("TextLabel", {
+        Size = UDim2.new(1, 0, 0, 30),
+        BackgroundTransparency = 1,
+        Text = text,
+        TextColor3 = C.Light,
+        TextSize = 18,
+        Font = Enum.Font.GothamBold,
+        TextXAlignment = Enum.TextXAlignment.Left
+    }, content)
+end
+
+local function infoCard(name, description)
+    local card = create("Frame", {
+        Size = UDim2.new(1, 0, 0, 65),
+        BackgroundColor3 = C.Card,
+        BorderSizePixel = 0
+    }, content)
+    corner(card, 9)
+
+    create("TextLabel", {
+        Position = UDim2.new(0, 12, 0, 8),
+        Size = UDim2.new(1, -20, 0, 22),
+        BackgroundTransparency = 1,
+        Text = name,
+        TextColor3 = C.White,
+        TextSize = 13,
+        Font = Enum.Font.GothamBold,
+        TextXAlignment = Enum.TextXAlignment.Left
+    }, card)
+
+    create("TextLabel", {
+        Position = UDim2.new(0, 12, 0, 31),
+        Size = UDim2.new(1, -20, 0, 25),
+        BackgroundTransparency = 1,
+        Text = description,
+        TextColor3 = C.Muted,
+        TextSize = 10,
+        Font = Enum.Font.Gotham,
+        TextWrapped = true,
+        TextXAlignment = Enum.TextXAlignment.Left
+    }, card)
+
+    return card
+end
+
+local function makeButton(text, callback)
+    local btn = create("TextButton", {
+        Size = UDim2.new(1, 0, 0, 36),
+        BackgroundColor3 = C.Card,
+        Text = text,
+        TextColor3 = C.White,
+        TextSize = 12,
+        Font = Enum.Font.GothamBold
+    }, content)
+    corner(btn, 8)
+    stroke(btn)
+
+    btn.MouseButton1Click:Connect(callback)
+
+    btn.MouseEnter:Connect(function()
+        tween(btn, 0.15, {BackgroundColor3 = C.Blue})
+    end)
+
+    btn.MouseLeave:Connect(function()
+        tween(btn, 0.15, {BackgroundColor3 = C.Card})
+    end)
+
+    return btn
+end
+
+-- Pages
+local pages = {}
+
+pages.Dashboard = function()
+    heading("SHARK DASHBOARD")
+    infoCard("Welcome to HUNGDEV",
+        "Your personal Blox Fruits companion.")
+    infoCard("Platform",
+        UserInputService.TouchEnabled and "Mobile / Touch" or "PC / Keyboard")
+    infoCard("Player",
+        player.DisplayName .. "  (@" .. player.Name .. ")")
+    infoCard("Hub Version", "HUNGDEV SHARK EDITION • 1.0")
+    infoCard("Status", "Companion GUI is running locally.")
+end
+
+pages.Fruit = function()
+    heading("FRUIT GUIDE")
+    infoCard("Fruit Guide",
+        "Use this section to keep track of fruits you want to learn about.")
+    infoCard("Fruit categories",
+        "Natural • Elemental • Beast")
+    infoCard("Tip",
+        "Check the in-game fruit information before trading.")
+end
+
+pages.Quest = function()
+    heading("QUEST TRACKER")
+    infoCard("Quest notes",
+        "Use the button below to create your own quest checklist.")
+    infoCard("Reminder",
+        "Quest availability depends on your level and current island.")
+    makeButton("COPY QUEST CHECKLIST", function()
+        local checklist = "HUNGDEV QUEST CHECKLIST\n1. Check level\n2. Find quest NPC\n3. Complete objectives\n4. Claim reward"
+        if setclipboard then
+            setclipboard(checklist)
+        end
+    end)
+end
+
+pages.Travel = function()
+    heading("ISLAND GUIDE")
+    infoCard("First Sea", "Starter Island • Jungle • Desert • Frozen Village")
+    infoCard("Second Sea", "Kingdom of Rose • Green Zone • Graveyard")
+    infoCard("Third Sea", "Port Town • Hydra Island • Great Tree")
+    infoCard("Travel tip", "Use the in-game map and NPC directions.")
+end
+
+pages.Settings = function()
+    heading("SETTINGS")
+    infoCard("Interface", "Customize the appearance of your companion GUI.")
+
+    makeButton("TOGGLE BLUE THEME", function()
+        if main:GetAttribute("BlueTheme") then
+            main:SetAttribute("BlueTheme", false)
+            main.BackgroundColor3 = Color3.fromRGB(15, 15, 20)
+            title.TextColor3 = C.White
+        else
+            main:SetAttribute("BlueTheme", true)
+            main.BackgroundColor3 = C.Background
+            title.TextColor3 = C.Light
+        end
+    end)
+
+    makeButton("RESET WINDOW POSITION", function()
+        main.Position = UDim2.new(0.5, 0, 0.5, 0)
+    end)
+
+    makeButton("SHOW PLAYER NAME", function()
+        infoCard("Player", player.Name)
+    end)
+end
+
+pages.About = function()
+    heading("ABOUT HUNGDEV")
+    infoCard("Creator", "HUNGDEV")
+    infoCard("Edition", "SHARK EDITION")
+    infoCard("Compatibility", "PC + Mobile")
+    infoCard("Purpose", "Standalone informational companion.")
+    infoCard("Safety", "No account credentials or external data collection.")
+end
+
+local currentPage
+
+local function openPage(name)
+    currentPage = name
+    clearPage()
+    pages[name]()
+    content.CanvasPosition = Vector2.zero
+end
+
+for index, name in ipairs({
+    "Dashboard",
+    "Fruit",
+    "Quest",
+    "Travel",
+    "Settings",
+    "About"
+}) do
+    local btn = create("TextButton", {
+        Name = name,
+        Size = UDim2.new(1, -12, 0, 38),
+        BackgroundColor3 = C.Card,
+        Text = name,
+        TextColor3 = C.White,
+        TextSize = 11,
+        Font = Enum.Font.GothamBold,
+        LayoutOrder = index
+    }, nav)
+    corner(btn, 8)
+
+    btn.MouseButton1Click:Connect(function()
+        openPage(name)
+        for _, item in ipairs(nav:GetChildren()) do
+            if item:IsA("TextButton") then
+                item.BackgroundColor3 = C.Card
+            end
+        end
+        btn.BackgroundColor3 = C.Blue
+    end)
+end
+
+-- Drag support: mouse + touch
+local dragging = false
+local dragStart
+local startPosition
+
+header.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1
+        or input.UserInputType == Enum.UserInputType.Touch then
+        dragging = true
+        dragStart = input.Position
+        startPosition = main.Position
+    end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+    if dragging and (
+        input.UserInputType == Enum.UserInputType.MouseMovement
+        or input.UserInputType == Enum.UserInputType.Touch
+    ) then
+        local delta = input.Position - dragStart
+        main.Position = UDim2.new(
+            startPosition.X.Scale,
+            startPosition.X.Offset + delta.X,
+            startPosition.Y.Scale,
+            startPosition.Y.Offset + delta.Y
+        )
+    end
+end)
+
+UserInputService.InputEnded:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1
+        or input.UserInputType == Enum.UserInputType.Touch then
+        dragging = false
+    end
+end)
+
+-- Minimize
+local minimized = false
+
+minimize.MouseButton1Click:Connect(function()
+    minimized = not minimized
+    nav.Visible = not minimized
+    content.Visible = not minimized
+
+    if minimized then
+        tween(main, 0.2, {Size = UDim2.fromOffset(220, 62)})
+    else
+        tween(main, 0.2, {Size = UDim2.fromOffset(520, 370)})
+    end
+end)
+
+-- Close
+close.MouseButton1Click:Connect(function()
+    gui:Destroy()
+end)
+
+-- Intro animation
+main.Size = UDim2.fromOffset(0, 0)
+tween(main, 0.45, {Size = UDim2.fromOffset(520, 370)})
+
+openPage("Dashboard")
+
+print("[HUNGDEV] SHARK HUB LOADED")
